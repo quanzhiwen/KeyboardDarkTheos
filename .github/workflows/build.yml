@@ -6,13 +6,20 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    # GitHub 已下线 macos-14；Intel runner 用 macos-15-intel，
+    # 如果也想用 Apple Silicon，可以改成 macos-15。
+    runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        run: |
+          if [ -d /Applications/Xcode.app ]; then
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          else
+            ls /Applications | grep -i xcode | head -1
+          fi
 
       - name: Install Theos (roothide)
         run: |
