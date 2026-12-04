@@ -1,0 +1,46 @@
+name: Build KeyboardDark deb (Apple Silicon runner)
+
+# 仅手动触发。仓库为 Public 时可直接用 macos-15（Apple Silicon）：
+# Homebrew 在 /opt/homebrew，没有预装 openssl@1.1，不会出现 Intel runner 上的
+# `brew link openssl` 冲突，也不需要 install-theos 脚本。
+on:
+  workflow_dispatch:
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install ldid
+        run: |
+          brew install ldid xz
+          ldid -v || true
+
+      - name: Install Theos (roothide)
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/roothide/theos.git "$THEOS"
+          "$THEOS/bin/install-sdk" latest
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+
+      - name: Build package
+        run: |
+          export THEOS=$HOME/theos
+          export PATH="$THEOS/bin:$PATH"
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyboardDark-deb-arm64
+          path: packages/*.deb
+          if-no-files-found: error
