@@ -6,8 +6,6 @@ on:
 
 jobs:
   build:
-    # GitHub 已下线 macos-14；Intel runner 用 macos-15-intel，
-    # 如果也想用 Apple Silicon，可以改成 macos-15。
     runs-on: macos-15-intel
     steps:
       - name: Checkout
@@ -20,6 +18,15 @@ jobs:
           else
             ls /Applications | grep -i xcode | head -1
           fi
+
+      # runner 预装了 openssl@1.1，Theos 安装脚本装 openssl@3 时
+      # brew link 会因为 /usr/local/bin/openssl 冲突而失败（exit 3）。
+      - name: Fix Homebrew openssl symlink conflict
+        run: |
+          brew unlink openssl@1.1 || true
+          brew install openssl@3 || true
+          brew link --overwrite --force openssl@3 || true
+          brew unlink openssl@1.1 || true
 
       - name: Install Theos (roothide)
         run: |
