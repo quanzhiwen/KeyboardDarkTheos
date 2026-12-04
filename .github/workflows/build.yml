@@ -6,9 +6,14 @@ on:
 
 jobs:
   build:
+<<<<<<< HEAD
     # GitHub 已下线 macos-14；Intel runner 用 macos-15-intel，
     # 如果也想用 Apple Silicon，可以改成 macos-15。
     runs-on: macos-15-intel
+=======
+    runs-on: macos-15
+    timeout-minutes: 30
+>>>>>>> ab74efab3b6c9570b3e5577a97759647bcfcb3b5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
