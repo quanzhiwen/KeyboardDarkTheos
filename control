@@ -1,0 +1,9 @@
+Package: com.dylix.keyboarddark
+Name: KeyboardDark
+Version: 1.0.9
+Architecture: iphoneos-arm64e
+Section: Tweaks
+Maintainer: Dylix
+Author: Dylix
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0)
+Description: 系统键盘强制深色（App 界面保持浅色），键盘 Dock 增加可自定义快捷按钮条；设置 → KeyboardDark 提供总开关。
