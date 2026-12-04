@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+
 jobs:
   build:
     runs-on: macos-15-intel
@@ -19,19 +23,23 @@ jobs:
             ls /Applications | grep -i xcode | head -1
           fi
 
-      # runner 预装了 openssl@1.1，Theos 安装脚本装 openssl@3 时
-      # brew link 会因为 /usr/local/bin/openssl 冲突而失败（exit 3）。
-      - name: Fix Homebrew openssl symlink conflict
+      # runner 自带 openssl@1.1 占着 /usr/local/bin/openssl，
+      # ldid 依赖 openssl@3 时 brew link 会失败（exit 3）。
+      - name: Install ldid and xz
         run: |
           brew unlink openssl@1.1 || true
-          brew install openssl@3 || true
-          brew link --overwrite --force openssl@3 || true
-          brew unlink openssl@1.1 || true
+          sudo rm -f /usr/local/bin/openssl
+          brew install xz || true
+          brew install ldid || (brew link --overwrite --force openssl@3 || true; brew install ldid)
+          ldid -v || true
 
+      # 不走 install-theos 脚本（它内部还会 brew install ldid 并再次触发 link 冲突），
+      # 直接 clone Theos + 装 SDK，效果一样。
       - name: Install Theos (roothide)
         run: |
           export THEOS=$HOME/theos
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/roothide/theos/master/bin/install-theos)"
+          git clone --recursive https://github.com/roothide/theos.git "$THEOS"
+          "$THEOS/bin/install-sdk" latest
           echo "THEOS=$THEOS" >> $GITHUB_ENV
 
       - name: Build package
